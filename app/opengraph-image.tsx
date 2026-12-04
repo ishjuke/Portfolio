@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { site } from "@/config/site";
+import { projects } from "@/config/projects";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // OPEN GRAPH IMAGE — the preview card shown when your link is shared
@@ -106,7 +107,7 @@ export default function OpengraphImage() {
               fontFamily: "monospace",
             }}
           >
-            5 selected projects
+            {projects.length} selected projects
           </div>
         </div>
       </div>
