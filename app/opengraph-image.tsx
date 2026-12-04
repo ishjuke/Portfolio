@@ -13,7 +13,7 @@ import { projects } from "@/config/projects";
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const runtime = "edge";
-export const alt = `${site.name} — ${site.tagline}`;
+export const alt = `Preview card for ${site.name}'s portfolio: Computer Engineering at Queen's, hardware, firmware, and ${projects.length} selected projects`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

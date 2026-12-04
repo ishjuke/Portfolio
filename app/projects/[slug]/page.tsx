@@ -103,6 +103,19 @@ export default async function ProjectPage({
           {images.map((image) => (
             <figure key={image.src} className="flex flex-col gap-2">
               <div className="overflow-hidden rounded-lg border border-border bg-card">
+                {image.video ? (
+                  <video
+                    src={image.src}
+                    poster={image.src.replace(/\.mp4$/, ".jpg")}
+                    aria-label={image.alt}
+                    className="h-auto w-full"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                  />
+                ) : (
                 <Image
                   src={image.src}
                   alt={image.alt}
@@ -112,6 +125,7 @@ export default async function ProjectPage({
                   // The lead image is likely above the fold; load it eagerly.
                   priority={image === images[0]}
                 />
+                )}
               </div>
               <figcaption className="eyebrow">{image.alt}</figcaption>
             </figure>

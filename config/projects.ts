@@ -10,7 +10,7 @@
 // reads like a chronological record of what you've made.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type ProjectStatus = "shipped" | "in progress" | "archived" | "experiment";
+export type ProjectStatus = "shipped" | "prototype" | "in progress" | "archived" | "experiment";
 
 export interface ProjectLink {
   label: string;
@@ -24,6 +24,10 @@ export interface ProjectImage {
   // Short description of what the screenshot shows (used as the caption
   // and for accessibility). Keep it to a few words.
   alt: string;
+  // Set for a short .mp4 clip: it plays muted and looped, like a GIF.
+  // Put a still frame next to it with the same name as .jpg (shown before it plays).
+  // Don't make a video the first entry, since that one is the homepage thumbnail.
+  video?: boolean;
 }
 
 export interface Project {
@@ -54,23 +58,25 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    slug: "doorbell-wearable",
-    title: "Doorbell Alert Wearable",
+    slug: "signalwear",
+    title: "Signalwear",
     year: "2026",
-    status: "shipped",
+    status: "prototype",
     blurb:
       "A two-board ESP32 system that turns a doorbell press, a visitor or a dropped-off package into light and vibration on the wrist, for people who can't hear the door. A team design project where I owned integration, debugging and a week-long verification campaign.",
     stack: ["ESP32", "ESP-NOW", "FreeRTOS", "C++", "Embedded Vision", "PWM", "Verification", "Thermal Imaging"],
     images: [
-      { src: "/doorbell-wearable-hardware.jpg", alt: "The wearable after integration, and its 32.5 °C skin-side thermal check" },
-      { src: "/doorbell-wearable-system.png", alt: "System architecture, with the integration bugs I diagnosed" },
-      { src: "/doorbell-wearable-tests.png", alt: "Seven tests that changed the design" },
+      { src: "/signalwear-hardware.jpg", alt: "The wearable after integration, and its 32.5 °C skin-side thermal check" },
+      { src: "/signalwear-alert.mp4", alt: "A doorbell alert arriving on the wearable (bench test)", video: true },
+      { src: "/signalwear-system.png", alt: "System architecture, with the integration bugs I diagnosed" },
+      { src: "/signalwear-tests.png", alt: "Seven tests that changed the design" },
     ],
     body: [
       "Built with a team of five for ELEC 290 at Queen's. The problem: people who are Deaf or hard of hearing miss the doorbell, miss visitors who don't ring, and don't know a package was left outside. Our answer was two boards. A door unit (an ESP32 camera board with a push button) watches the doorstep, and a wearable (a second ESP32 driving an LED ring and a vibration motor) receives alerts over an encrypted ESP-NOW link. Each alert has its own light shape and vibration pattern, so they can be told apart without colour, or without looking at all. The wearable acknowledges every alert, and the door unit retries until it does.",
-      "The camera never keeps a picture. Each frame is reduced to a 20×15 grid of brightness values, compared against a slowly-updating background, and thrown away. Detection only looks at a region around the doorstep. The first real test broke it three ways: flipping a light switch triggered a visitor alert, a close walk-up looked like a lighting change, and a parcel set down during a lighting reset got absorbed into the background. Each failure became a rule: a visitor must move, a sudden whole-frame change is lighting, and the brightness rule only runs while the scene is idle. After that, it ran 62.5 minutes with zero unexplained alerts.",
-      "Most of my work was the kind of bug that only exists once the parts meet. I flashed the wrong wearable board twice and caught it from the MAC address in the upload log. The encryption keys stopped matching because only one board had been re-flashed, so every build after that shipped as one dated firmware package that both boards are flashed from. The camera turned out to be an OV3660, not the OV2640 we'd planned for, and came up upside down. Before connecting the LED ring and motor driver my teammates built, I traced the wiring with a multimeter and checked it against the ESP32's boot strapping pins, since the motor sat on GPIO12.",
-      "Then the verification: seven days of logged tests against fourteen requirements. Button-to-acknowledgement latency was 20/20 under 333 ms, but the radio round trip itself was only 4 to 16 ms, so the delay came from the camera loop and the wearable's listening window, not the link. Delivery was 100% at 10 m through two concrete walls. At three walls, the same spot gave 31% and then 99%, so I withdrew my early claim that low-power mode costs range and reported that edge as unpredictable instead. A thermal camera put the skin side at 32.5 °C and the regulator at 41.9 °C. The idle current was far too high for a small battery, which led to a low-power radio mode and a decision to keep the prototype on a power bank.",
+      "The camera never keeps a picture. Each frame is reduced to a 20×15 grid of brightness values, compared against a slowly-updating background, and thrown away. Detection only looks at a region around the doorstep. The first real test broke it three ways: flipping a light switch triggered a visitor alert, a close walk-up looked like a lighting change, and a parcel set down during a lighting reset got absorbed into the background. Each failure became a rule: a visitor must move, a sudden whole-frame change is lighting, and the brightness rule only runs while the scene is idle. After that, a single 62.5-minute soak run produced zero unexplained alerts.",
+      "Most of my work was the kind of bug that only exists once the parts meet. I flashed the wrong wearable board twice and caught it from the MAC address in the upload log. The encryption keys stopped matching because only one board had been re-flashed, so every build after that shipped as one dated firmware package that both boards are flashed from. The camera turned out to be an OV3660, not the OV2640 we'd planned for, and came up upside down. The motor driver my teammates built sits on GPIO12, which is a boot strapping pin on the ESP32: if it's pulled high at reset, the chip picks the wrong flash voltage and won't boot. So before powering it up, I traced the wiring with a multimeter and confirmed the driver's 10 kΩ pull-down holds it low.",
+      "Then the verification: seven days of logged tests against fourteen requirements. The requirement was an alert within 3 s of a doorbell press. All 20 of 20 presses arrived, worst case 333 ms. But the radio round trip was only 4 to 16 ms. The rest came from the door unit checking the button inside a roughly 350 ms camera loop. Range was tested with 100 sends per spot: 100% at 10 m through two concrete walls. At three walls, two runs from the same spot gave 31% and then 99%, so I withdrew my early claim that low-power mode costs range and reported that edge as unpredictable instead. A thermal camera put the skin side at 32.5 °C and the regulator at 41.9 °C.",
+      "Power and latency turned out to be one trade-off. Listening continuously, the wearable's radio draws about 100 mA (datasheet estimate), too much for the small battery we planned. In low-power mode it listens for 30 ms out of every 200 ms, so the door unit repeats each alert in bursts until one lands. That roughly halved idle current to about 42–49 mA (inferred from the power bank draining 20% over about 30 hours, ±20%). It cost latency: mean 0.35 s, worst case 1.36 s over 30 presses, still well inside 3 s. Even at that draw, a 500 mAh cell would only last 10 to 12 hours, so the prototype stays on a power bank.",
       "The firmware was written with AI assistance. My part was integrating it, configuring and tuning it from test results, debugging it on the hardware, and understanding it well enough to explain it without notes and write guides for the rest of the team. What I'd change: we never tested with Deaf or hard-of-hearing users, and our recognition trial had one participant. The engineering held up, but whether it's the right product is a question only those users can answer, and next time I'd ask them in week two rather than at the end.",
     ],
   },
