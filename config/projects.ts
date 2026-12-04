@@ -53,7 +53,28 @@ export interface Project {
 }
 
 export const projects: Project[] = [
-     {
+  {
+    slug: "doorbell-wearable",
+    title: "Doorbell Alert Wearable",
+    year: "2026",
+    status: "shipped",
+    blurb:
+      "A two-board ESP32 system that turns a doorbell press, a visitor or a dropped-off package into light and vibration on the wrist, for people who can't hear the door. A team design project where I owned integration, debugging and a week-long verification campaign.",
+    stack: ["ESP32", "ESP-NOW", "FreeRTOS", "C++", "Embedded Vision", "PWM", "Verification", "Thermal Imaging"],
+    images: [
+      { src: "/doorbell-wearable-hardware.jpg", alt: "The wearable after integration, and its 32.5 °C skin-side thermal check" },
+      { src: "/doorbell-wearable-system.png", alt: "System architecture, with the integration bugs I diagnosed" },
+      { src: "/doorbell-wearable-tests.png", alt: "Seven tests that changed the design" },
+    ],
+    body: [
+      "Built with a team of five for ELEC 290 at Queen's. The problem: people who are Deaf or hard of hearing miss the doorbell, miss visitors who don't ring, and don't know a package was left outside. Our answer was two boards. A door unit (an ESP32 camera board with a push button) watches the doorstep, and a wearable (a second ESP32 driving an LED ring and a vibration motor) receives alerts over an encrypted ESP-NOW link. Each alert has its own light shape and vibration pattern, so they can be told apart without colour, or without looking at all. The wearable acknowledges every alert, and the door unit retries until it does.",
+      "The camera never keeps a picture. Each frame is reduced to a 20×15 grid of brightness values, compared against a slowly-updating background, and thrown away. Detection only looks at a region around the doorstep. The first real test broke it three ways: flipping a light switch triggered a visitor alert, a close walk-up looked like a lighting change, and a parcel set down during a lighting reset got absorbed into the background. Each failure became a rule: a visitor must move, a sudden whole-frame change is lighting, and the brightness rule only runs while the scene is idle. After that, it ran 62.5 minutes with zero unexplained alerts.",
+      "Most of my work was the kind of bug that only exists once the parts meet. I flashed the wrong wearable board twice and caught it from the MAC address in the upload log. The encryption keys stopped matching because only one board had been re-flashed, so every build after that shipped as one dated firmware package that both boards are flashed from. The camera turned out to be an OV3660, not the OV2640 we'd planned for, and came up upside down. Before connecting the LED ring and motor driver my teammates built, I traced the wiring with a multimeter and checked it against the ESP32's boot strapping pins, since the motor sat on GPIO12.",
+      "Then the verification: seven days of logged tests against fourteen requirements. Button-to-acknowledgement latency was 20/20 under 333 ms, but the radio round trip itself was only 4 to 16 ms, so the delay came from the camera loop and the wearable's listening window, not the link. Delivery was 100% at 10 m through two concrete walls. At three walls, the same spot gave 31% and then 99%, so I withdrew my early claim that low-power mode costs range and reported that edge as unpredictable instead. A thermal camera put the skin side at 32.5 °C and the regulator at 41.9 °C. The idle current was far too high for a small battery, which led to a low-power radio mode and a decision to keep the prototype on a power bank.",
+      "The firmware was written with AI assistance. My part was integrating it, configuring and tuning it from test results, debugging it on the hardware, and understanding it well enough to explain it without notes and write guides for the rest of the team. What I'd change: we never tested with Deaf or hard-of-hearing users, and our recognition trial had one participant. The engineering held up, but whether it's the right product is a question only those users can answer, and next time I'd ask them in week two rather than at the end.",
+    ],
+  },
+  {
     slug: "stm32-drivers",
     title: "Bare-Metal STM32 Driver Stack",
     year: "2026",
@@ -93,7 +114,6 @@ export const projects: Project[] = [
       "Then the core of the project: four concurrency architectures sharing that cache — single-threaded, thread-per-connection, a fixed thread pool with a job queue, and a single-threaded epoll event loop (the way nginx works, driving both client and origin sockets through one state machine without ever blocking). Each was a response to what the previous one's benchmarks revealed.",
       "Halfway through, an experienced reviewer flagged that my benchmarks were flawed — so I rebuilt the methodology and re-measured. The load generator had been running on the same 4-core Pi as the proxy (contaminating every result); the origin was Python's http.server (so miss numbers measured Python's ceiling, not my proxy); and connections closed after every request (so a TCP handshake dominated each measurement). I moved load generation off-box over verified Ethernet, swapped in nginx, and added HTTP keep-alive. The tell that the original numbers were wrong: they violated Little's Law by 3–14×. The corrected numbers reconcile — at 50 connections and 62,304 req/s, Little's Law predicts 802µs latency and I measured 793µs.",
       "The corrected results reframed everything: there is no single 'fastest' architecture. Thread-per-connection had the highest peak throughput; the thread pool scaled the flattest and most predictably; and epoll had by far the best tail latency (1.57ms p99 at 50 connections versus tenths of a second for the others) and zero socket errors — which is exactly why production servers use an event loop. 'Fastest' turned out to be the wrong question: peak throughput, predictable scaling, and tail latency each point at a different design, and you only see it by measuring the distribution under load, not the headline number. I documented the correctness gaps honestly too — no TTL, no request coalescing, epoll origin keep-alive left as future work — because a caching proxy has requirements beyond raw speed.",
-            "Since shipping the five milestones, I've kept extending it: a SysTick millisecond time base replacing the busy-wait (with wraparound-safe timing and non-blocking sampling), and a clock-tree bump from 16 to 84 MHz via the PLL — which exposed how three separate peripheral constants were all silently derived from the old clock, and had to be rederived together. SPI and DMA are next.",
     ],
   },
   {
