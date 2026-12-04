@@ -71,6 +71,9 @@ export const projects: Project[] = [
       { src: "/signalwear-system.png", alt: "System architecture, with the integration bugs I diagnosed" },
       { src: "/signalwear-tests.png", alt: "Seven tests that changed the design" },
     ],
+    links: [
+      { label: "Source", href: "https://github.com/ishjuke/signalwear" },
+    ],
     body: [
       "Built with a team of five for ELEC 290 at Queen's. The problem: people who are Deaf or hard of hearing miss the doorbell, miss visitors who don't ring, and don't know a package was left outside. Our answer was two boards. A door unit (an ESP32 camera board with a push button) watches the doorstep, and a wearable (a second ESP32 driving an LED ring and a vibration motor) receives alerts over an encrypted ESP-NOW link. Each alert has its own light shape and vibration pattern, so they can be told apart without colour, or without looking at all. The wearable acknowledges every alert, and the door unit retries until it does.",
       "The camera never keeps a picture. Each frame is reduced to a 20×15 grid of brightness values, compared against a slowly-updating background, and thrown away. Detection only looks at a region around the doorstep. The first real test broke it three ways: flipping a light switch triggered a visitor alert, a close walk-up looked like a lighting change, and a parcel set down during a lighting reset got absorbed into the background. Each failure became a rule: a visitor must move, a sudden whole-frame change is lighting, and the brightness rule only runs while the scene is idle. After that, a single 62.5-minute soak run produced zero unexplained alerts.",
