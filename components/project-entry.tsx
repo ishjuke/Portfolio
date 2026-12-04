@@ -68,7 +68,8 @@ export function ProjectEntry({ project, number }: ProjectEntryProps) {
         {thumbnail && (
           <div className="hidden self-center overflow-hidden rounded-md border border-border bg-card sm:block">
             <Image
-              src={thumbnail.src}
+              // A video's thumbnail is its still frame (same name, .jpg).
+              src={thumbnail.video ? thumbnail.src.replace(/\.mp4$/, ".jpg") : thumbnail.src}
               alt={thumbnail.alt}
               width={176}
               height={112}

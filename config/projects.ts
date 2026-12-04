@@ -26,7 +26,7 @@ export interface ProjectImage {
   alt: string;
   // Set for a short .mp4 clip: it plays muted and looped, like a GIF.
   // Put a still frame next to it with the same name as .jpg (shown before it plays).
-  // Don't make a video the first entry, since that one is the homepage thumbnail.
+  // If a video is first, its .jpg still frame becomes the homepage thumbnail.
   video?: boolean;
 }
 
@@ -66,8 +66,8 @@ export const projects: Project[] = [
       "A two-board ESP32 system that turns a doorbell press, a visitor or a dropped-off package into light and vibration on the wrist, for people who can't hear the door. A team design project where I owned integration, debugging and a week-long verification campaign.",
     stack: ["ESP32", "ESP-NOW", "FreeRTOS", "C++", "Embedded Vision", "PWM", "Verification", "Thermal Imaging"],
     images: [
+      { src: "/signalwear-alert.mp4", alt: "A doorbell press (top right), then the wearable in its printed enclosure lights up red", video: true },
       { src: "/signalwear-hardware.jpg", alt: "The wearable after integration, and its 32.5 °C skin-side thermal check" },
-      { src: "/signalwear-alert.mp4", alt: "A doorbell alert arriving on the wearable (bench test)", video: true },
       { src: "/signalwear-system.png", alt: "System architecture, with the integration bugs I diagnosed" },
       { src: "/signalwear-tests.png", alt: "Seven tests that changed the design" },
     ],
