@@ -29,6 +29,38 @@ export interface Post {
 
 export const posts: Post[] = [
   {
+    slug: "demo-day-then-finals",
+    title: "Demo day, then finals",
+    date: "2026-12-04",
+    summary:
+      "Midterms are done, finals are next, and yesterday our ELEC 290 project worked live in front of a professor. The question that stuck with me wasn't about the firmware.",
+    content: `
+My last note was a checkpoint with midterms almost over. They're done now, so this is the other half: one demo that went right, and the five exams between me and the break.
+
+## The showcase
+
+Yesterday, December 3rd, my ELEC 290 team showed [Signalwear](/projects/signalwear) in Ellis Hall 324. It's our doorbell for people who are Deaf or hard of hearing: a door unit with a camera and a button, and a wearable that lights up and vibrates on your wrist. The room was small, with a TA, one of our two professors, and three other teams.
+
+We did it live. Anyone who has demoed hardware knows that's a gamble. Boards that worked an hour ago decide not to boot, the radio picks that moment to drop a packet, and the camera sees a lighting change that wasn't there in testing. This time, every alert mode did exactly what it was supposed to. After weeks of logging failures, watching it just *work* in front of people felt better than any test result.
+
+## The question that stuck
+
+I expected questions about latency, range, or the camera. The main one was different: *what equity, diversity and inclusion principles did we design in?*
+
+Our answer came back to touch. The whole design leans on vibration, because touch still works when other senses don't. If you can't hear the door, the wearable buzzes. If you aren't looking at your wrist, or can't see the light, it still buzzes, with a different pattern for each kind of alert. We didn't want an alert that only works if you happen to be looking at it.
+
+It's the same idea as redundancy in engineering. You don't trust one path when a second one is cheap. The difference is that here, the path is a person's senses, not a wire.
+
+The honest part, which I also wrote on the project page, is that we never got to test with Deaf or hard-of-hearing users. The demo proved the engineering works. Whether it's the right product is a question only those users can answer, and next time I'd ask them much earlier.
+
+## What's left
+
+Five finals: Circuits, Probability, Diffs, Digital Systems, and my elective. After a term of building, the next few weeks are about proving I understood the theory underneath it.
+
+Then the break, and QVEX picks back up in January.
+`.trim(),
+  },
+  {
     slug: "saying-it-on-paper",
     title: "Saying it on paper",
     date: "2026-11-12",
